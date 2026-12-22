@@ -1,204 +1,59 @@
-<img width="1536" height="864" alt="QIQ-WIRE-GIT" src="https://github.com/user-attachments/assets/424b4ae5-02e6-4604-9bcf-61baffe5ddac" />
+<img width="1536" height="864" alt="qiq-wire" src="https://github.com/user-attachments/assets/424b4ae5-02e6-4604-9bcf-61baffe5ddac" />
 
+# qiq-wire
 
-# 🛰️ QIQ-WIRE
+Sniffer de pacotes feito do zero em Python, com raw sockets e parsers escritos à mão, para entender como cada camada da rede funciona.
 
-> **A packet sniffer built from scratch to understand how network protocols actually work.**
+**projeto pessoal** · Python, raw sockets, Linux · [portfólio](https://vhbrilhante.github.io/portifolio/)
 
-QIQ-WIRE is an educational networking project written in Python with the goal of understanding how data moves through a network, one protocol at a time.
+## Por que existe
 
-Instead of relying on high-level networking libraries, this project manually parses packets using raw sockets, binary unpacking (`struct`), and bitwise operations. The idea is to progressively build a modular networking framework while learning how protocols interact at every layer.
+A maioria dos analisadores esconde a parte interessante: como o pacote é decodificado. Aqui cada byte é lido à mão, com `struct` e operações bit a bit, sem biblioteca de rede de alto nível. O projeto responde perguntas como:
 
-> 🐧 **Currently Linux-only.** Windows support is planned for future releases.
+- Como um quadro Ethernet vira um pacote IPv4?
+- De onde vêm as portas do TCP?
+- Como o DNS transforma um domínio em endereço IP?
 
----
+## Rodar
 
-# 🎯 Why?
-
-Most packet analyzers hide the interesting part: how packets are actually decoded.
-
-QIQ-WIRE was created to answer questions like:
-
-- 🌐 How does an Ethernet frame become an IPv4 packet?
-- 🔌 Where do TCP ports come from?
-- 📡 How does DNS translate a domain into an IP address?
-- 📦 What information is actually traveling through the network?
-
-Every parser in this project is implemented manually as a learning exercise.
-
----
-
-# ✨ Current Features
-
-- ✅ Ethernet frame parser
-- ✅ IPv4 packet parser
-- ✅ TCP segment parser
-- ✅ UDP datagram parser
-- ✅ DNS packet parser
-- ✅ DNS query & response detection
-- ✅ DNS domain extraction
-- ✅ DNS response IP extraction
-- ✅ Live traffic statistics
-- ✅ Top DNS domains
-- ✅ Top IP addresses
-- ✅ Modular parser architecture
-
----
-
-# 📁 Project Structure
-
-```text
-QIQ-WIRE/
-│
-├── main.py
-│
-├── parsers/
-│   ├── ethernet.py
-│   ├── ipv4.py
-│   ├── tcp.py
-│   ├── udp.py
-│   └── dns.py
-│
-├── constants/
-│   └── ports.py
-│
-├── utils/
-│   └── formatters.py
-│
-└── README.md
-```
-
----
-
-# 🚀 Installation
-
-Clone the repository:
+Precisa de Linux, Python 3 e root, porque usa raw sockets (`AF_PACKET`). Não instala nenhuma dependência.
 
 ```bash
-git clone https://github.com/<your-user>/QIQ-WIRE.git
+git clone https://github.com/vhbrilhante/QIQ-WIRE.git
 cd QIQ-WIRE
+sudo python3 main.py          # todo o tráfego
+sudo python3 main.py --dns    # só UDP, onde passa o DNS
+sudo python3 main.py --tcp    # só TCP
 ```
 
-Run the sniffer:
+`Ctrl+C` encerra e mostra os 10 domínios mais consultados.
 
-```bash
-sudo python3 main.py
+## O que já lê
+
+| Protocolo | O que mostra |
+| --- | --- |
+| Ethernet | MAC de origem e destino, tipo do protocolo |
+| IPv4 | versão, tamanho do cabeçalho, TTL, origem e destino |
+| TCP | portas, serviço conhecido, sequência, confirmação e flags |
+| UDP | portas, serviço conhecido e tamanho |
+| DNS | consulta ou resposta, domínio, tipo e o IPv4 resolvido (registro A) |
+
+## Próximos passos
+
+- ICMP, ARP, HTTP e IPv6
+- Filtros de pacote e registro do tráfego
+- Exportar para PCAP
+- Mini IDS e acompanhamento de conexões
+
+## Estrutura
+
+```
+main.py                    captura, filtros e saída no terminal
+parsers/                   um arquivo por protocolo: ethernet, ipv4, tcp, udp, dns
+constants/ports.py         portas conhecidas
+utils/formatters.py        formatação de endereços
 ```
 
-Debug mode:
+## Aviso
 
-```bash
-sudo python3 main.py --debug
-```
-
-DNS only:
-
-```bash
-sudo python3 main.py --dns
-```
-
-TCP only:
-
-```bash
-sudo python3 main.py --tcp
-```
-
-> ⚠️ Root privileges are required because the project uses raw sockets.
->
-> You may have troubles to run it on Windows.
-
----
-
-# 📚 Supported Protocols
-
-| Protocol | Status |
-|----------|:------:|
-| Ethernet | ✅ |
-| IPv4 | ✅ |
-| TCP | ✅ |
-| UDP | ✅ |
-| DNS | ✅ |
-| ICMP | 🚧 |
-| HTTP | 🚧 |
-| ARP | 📅 |
-| IPv6 | 📅 |
-
----
-
-# 🗺️ Roadmap
-
-## 🚀 Version 1
-
-- [x] Ethernet parser
-- [x] IPv4 parser
-- [x] TCP parser
-- [x] UDP parser
-- [x] DNS parser
-- [x] DNS statistics
-- [x] IP statistics
-
-## ⚙️ Version 2
-
-- [ ] ICMP parser
-- [ ] HTTP parser
-- [ ] ARP parser
-- [ ] Better live dashboard
-- [ ] Packet filtering
-- [ ] Traffic logging
-
-## 🛡️ Version 3
-
-- [ ] Mini IDS
-- [ ] Port scanner
-- [ ] Connection tracking
-- [ ] Session reconstruction
-- [ ] Export to PCAP
-
-## 🌍 Future
-
-- [ ] Windows compatibility
-- [ ] IPv6 support
-- [ ] Plugin system
-- [ ] Web dashboard
-- [ ] Performance improvements
-
----
-
-# 🎓 Learning Goals
-
-This project was built to explore topics such as:
-
-- 🌐 Computer Networks
-- 📦 Packet Analysis
-- ⚙️ Binary Parsing
-- 🔗 Raw Sockets
-- 📡 Network Protocols
-- 🔐 Cybersecurity Fundamentals
-- 🐍 Python Low-Level Networking
-
----
-
-# 🛠️ Technologies
-
-- 🐍 Python 3
-- 🔗 Raw Sockets (`AF_PACKET`)
-- 📦 `struct`
-- ⚡ Bitwise Operations
-
----
-
-# ⚠️ Disclaimer
-
-QIQ-WIRE is an educational project.
-
-It was built to learn how networking protocols work internally and should **not** be considered a replacement for professional tools like Wireshark or tcpdump.
-
----
-
-# 🤝 Contributing
-
-Suggestions, issues and pull requests are always welcome.
-
-Have an idea for a new protocol parser or feature? Feel free to open an issue or submit a PR!
-
----
+Projeto de estudo. Não substitui Wireshark nem tcpdump. Use só em redes suas ou com autorização.
